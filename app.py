@@ -380,7 +380,8 @@ SKILL_DISPLAY = {
 
 # =====================================================
 # TEXT EXTRACTION
-# =======================def ocr_image(image):
+# =====================================================
+def ocr_image(image):
     """Read Urdu and English text from an image using installed Tesseract models."""
     try:
         available_languages = set(pytesseract.get_languages(config=""))
@@ -441,8 +442,6 @@ def extract_image(file):
         image = PILImage.open(io.BytesIO(file.getvalue())).convert("RGB")
         return ocr_image(image)
     except Exception:
-        return ""
- Exception:
         return ""
 
 
