@@ -9,6 +9,8 @@ import json
 import time
 import streamlit as st
 import pdfplumber
+import fitz
+import pytesseract
 from pypdf import PdfReader
 import pandas as pd
 
@@ -378,46 +380,69 @@ SKILL_DISPLAY = {
 
 # =====================================================
 # TEXT EXTRACTION
-# =====================================================
+# =======================def ocr_image(image):
+    """Read Urdu and English text from an image using installed Tesseract models."""
+    try:
+        available_languages = set(pytesseract.get_languages(config=""))
+        if "urd" in available_languages and "eng" in available_languages:
+            language = "urd+eng"
+        elif "urd" in available_languages:
+            language = "urd"
+        elif "eng" in available_languages:
+            language = "eng"
+        else:
+            return ""
+        return pytesseract.image_to_string(image.convert("RGB"), lang=language, config="--psm 6").strip()
+    except Exception:
+        return ""
+
 def extract_pdf(file):
-    """
-    Extract selectable text from a PDF.
-    Try pdfplumber first, then use PyPDF as a fallback.
-    This does not perform OCR on image-only scanned pages.
-    """
+    """Extract digital PDF text and OCR scanned/image-only pages."""
     pdf_bytes = file.getvalue() if hasattr(file, "getvalue") else file.read()
     if not pdf_bytes:
         return ""
-
-    extracted = []
-
+    extracted_pages = []
+    try:
+        document = fitz.open(stream=pdf_bytes, filetype="pdf")
+        for page in document:
+            page_text = (page.get_text("text") or "").strip()
+            if len(page_text) < 30:
+                pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                image = PILImage.frombytes("RGB", [pixmap.width, pixmap.height], pixmap.samples)
+                ocr_text = ocr_image(image)
+                if len(ocr_text) > len(page_text):
+                    page_text = ocr_text
+            if page_text:
+                extracted_pages.append(page_text)
+        document.close()
+        return "\n".join(extracted_pages).strip()
+    except Exception:
+        extracted_pages = []
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             for page in pdf.pages:
-                page_text = page.extract_text(
-                    layout=False,
-                    x_tolerance=2,
-                    y_tolerance=3
-                ) or ""
+                page_text = page.extract_text(layout=False, x_tolerance=2, y_tolerance=3) or ""
                 if page_text.strip():
-                    extracted.append(page_text)
+                    extracted_pages.append(page_text)
+        text = "\n".join(extracted_pages).strip()
+        if text:
+            return text
     except Exception:
-        extracted = []
-
-    text = "\n".join(extracted).strip()
-    if text:
-        return text
-
-    # Fallback for PDFs whose text layer is not handled by pdfplumber.
+        pass
     try:
         reader = PdfReader(io.BytesIO(pdf_bytes), strict=False)
-        fallback_pages = []
-        for page in reader.pages:
-            page_text = page.extract_text() or ""
-            if page_text.strip():
-                fallback_pages.append(page_text)
-        return "\n".join(fallback_pages).strip()
+        return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
     except Exception:
+        return ""
+
+def extract_image(file):
+    """Extract Urdu/English text from JPG or PNG resume images."""
+    try:
+        image = PILImage.open(io.BytesIO(file.getvalue())).convert("RGB")
+        return ocr_image(image)
+    except Exception:
+        return ""
+ Exception:
         return ""
 
 
@@ -1547,7 +1572,7 @@ with c1:
         <div class="card-label">STEP 01</div>
         <div class="card-value">📤 Upload</div>
         <div style="color:#718096;font-size:12px;">
-            Select a resume document
+            Select a resume document or image
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -1585,15 +1610,15 @@ st.markdown(
 
 st.markdown("""
 <div class="upload-note">
-    Upload a digital PDF, DOCX or TXT resume.
+    Upload a digital or scanned PDF, DOCX, TXT, JPG or PNG resume.
     Maximum file size is controlled by the application settings.
 </div>
 """, unsafe_allow_html=True)
 
 uploaded_file = st.file_uploader(
     "Choose a candidate resume",
-    type=["pdf", "docx", "txt"],
-    help="Supported formats: PDF, DOCX and TXT"
+    type=["pdf", "docx", "txt", "png", "jpg", "jpeg"],
+    help="Supported formats: PDF, DOCX, TXT, JPG and PNG. Scanned PDFs and images use OCR."
 )
 
 
@@ -1622,6 +1647,9 @@ if uploaded_file:
         if file_name.endswith(".pdf"):
             resume_text = extract_pdf(uploaded_file)
 
+        elif file_name.endswith((".png", ".jpg", ".jpeg")):
+            resume_text = extract_image(uploaded_file)
+
         elif file_name.endswith(".docx"):
             resume_text = extract_docx(uploaded_file)
 
@@ -1633,10 +1661,9 @@ if uploaded_file:
         if not resume_text.strip():
 
             st.warning(
-                "No selectable text could be extracted from this PDF. "
-                "It may be image-based, protected, or use an unsupported text layout. "
-                "OCR is not available yet. If you can copy the resume text, "
-                "save it as a TXT or DOCX file and upload that instead."
+                "No readable text was extracted. For scanned documents, check that "
+                "the image is clear, upright and well-lit. Urdu OCR requires the "
+                "Urdu Tesseract language model; you can also upload a DOCX or TXT copy."
             )
 
         else:
