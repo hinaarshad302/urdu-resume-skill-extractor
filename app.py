@@ -1507,12 +1507,17 @@ with st.sidebar:
     )
 
     st.markdown(
+        '<div class="sidebar-item">🖼️ &nbsp; JPG / PNG Images</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
         '<div class="sidebar-section">CURRENT CAPABILITIES</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
-        '<div class="sidebar-item">✓ &nbsp; Text extraction</div>',
+        '<div class="sidebar-item">✓ &nbsp; Text extraction and OCR</div>',
         unsafe_allow_html=True
     )
 
@@ -2156,7 +2161,8 @@ if uploaded_file:
             st.info(
                 "Important: Download se pehle tamam details verify karein. "
                 "AI missing education, experience, dates ya achievements invent nahi karna chahiye. "
-                "Scanned PDFs ke liye OCR abhi available nahi; PDF column layouts extraction ko affect kar sakte hain."
+                "Scanned PDFs and JPG/PNG images use OCR; scan quality, Urdu language-pack availability, "
+                "and complex PDF layouts can affect extraction."
             )
 
     except Exception as error:
@@ -2180,8 +2186,8 @@ st.markdown("""
     Python · Streamlit · PDF · Word · Excel<br>
     <b style="color:#176B70;">Developed by Hina Arshad</b><br>
     <span style="font-size:10px;">
-        Verify all details before downloading. Scanned PDFs (OCR) are not supported;
-        complex PDF layouts may affect extraction.
+        Verify all details before downloading. Scanned PDFs and JPG/PNG images use OCR;
+        scan quality and complex PDF layouts may affect extraction.
     </span>
 </div>
 """, unsafe_allow_html=True)
