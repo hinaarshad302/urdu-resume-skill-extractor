@@ -208,3 +208,35 @@ Computer Science Graduate | AI Application Development
 <p align="center">
   Built with Python, Streamlit, and Google Gemini AI.
 </p>
+
+## Aspire Pakistan FYP Requirements Alignment
+
+The project is aligned with the Aspire FYP proposal: A Web-Based AI System for Extracting Structured Candidate Information from Urdu and Mixed-Language Resumes in Pakistan.
+
+| Requirement | Status |
+|---|---|
+| Web-based resume upload | Implemented with Streamlit |
+| Urdu, English and mixed-language input | Supported; accuracy needs evaluation |
+| PDF, DOCX and TXT input | Implemented |
+| Scanned PDF and JPG/PNG OCR | OCR implementation added; runtime testing required |
+| Contact, skills, education, experience and project extraction | Implemented; field accuracy needs measurement |
+| Editable structured candidate profile | Implemented |
+| Recruiter/university/training-center workflows | Intended use; multi-user portal not yet implemented |
+| Field-level precision and recall | Evaluation dataset and test report still required |
+| Bulk CV processing and candidate search | Future scope |
+
+### FYP Evaluation Plan
+
+Build a consented, de-identified test set of Urdu, English and mixed-language resumes. Manually label expected fields, then calculate precision, recall and F1-score separately for name, email, phone, skills, education, experience and projects. Report sample size, document types, language mix and OCR failure cases. Do not publish unmeasured accuracy claims.
+
+- Precision = TP / (TP + FP)
+- Recall = TP / (TP + FN)
+- F1-score = 2 × Precision × Recall / (Precision + Recall)
+
+### Important limitations
+
+OCR quality depends on scan clarity, orientation, font and installed Tesseract language models. The application is an assistive tool and must not make automated hiring decisions. Candidate information must be verified by a human. Secure recruiter accounts, bulk processing, searchable candidate records, retention controls and deletion workflows remain future work.
+
+### OCR deployment note
+
+The repository's packages.txt installs Tesseract OCR with English and Urdu language data on Streamlit Community Cloud. Local deployments must install Tesseract and its eng/urd language models separately.
